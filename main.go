@@ -1,19 +1,21 @@
 package main
 
 import (
-	"ADP_assignment1/bank"
-	"ADP_assignment1/company"
-	"ADP_assignment1/library"
-	"ADP_assignment1/shapes"
 	"bufio"
 	"fmt"
 	"os"
 	"strings"
+
+	"github.com/nuraziz/assignment1/bank"
+	"github.com/nuraziz/assignment1/company"
+	"github.com/nuraziz/assignment1/library"
+	"github.com/nuraziz/assignment1/shapes"
 )
 
 func main() {
 	reader := bufio.NewReader(os.Stdin)
 	lib := library.NewLibrary()
+	account := bank.NewBankAccount("123456", "John Doe")
 
 	for {
 		fmt.Println("\n=== Main Menu ===")
@@ -33,13 +35,13 @@ func main() {
 
 		switch choice {
 		case "1":
-			lib.RunConsoleMenu()
+			lib.RunConsoleMenu(reader)
 		case "2":
 			shapes.RunShapesDemo()
 		case "3":
 			company.RunDemo()
 		case "4":
-			bank.RunMenu(reader)
+			bank.RunMenu(reader, account)
 		case "0":
 			fmt.Println("Goodbye!")
 			return

@@ -4,7 +4,6 @@ import (
 	"bufio"
 	"errors"
 	"fmt"
-	"os"
 	"strings"
 )
 
@@ -26,6 +25,9 @@ func NewLibrary() *Library {
 }
 
 func (l *Library) AddBook(b Book) error {
+	if b.ID == "" {
+		return errors.New("book ID cannot be empty")
+	}
 	if _, exists := l.books[b.ID]; exists {
 		return errors.New("book with this ID already exists")
 	}
@@ -69,36 +71,35 @@ func (l *Library) ListAvailableBooks() []Book {
 	return available
 }
 
-func (l *Library) RunConsoleMenu() {
-	scanner := bufio.NewScanner(os.Stdin)
+func readLine(reader *bufio.Reader, prompt string) string {
+	fmt.Print(prompt)
+	text, _ := reader.ReadString('\n')
+	return strings.TrimSpace(text)
+}
 
+func (l *Library) RunConsoleMenu(reader *bufio.Reader) {
 	for {
 		fmt.Println("\n--- Library Menu ---")
 		fmt.Println("1. Add")
 		fmt.Println("2. Borrow")
 		fmt.Println("3. Return")
 		fmt.Println("4. List available")
-		fmt.Println("5. End")
+		fmt.Println("0. Back")
 		fmt.Print("Choose an option: ")
 
-		if !scanner.Scan() {
-			break
+		choice, err := reader.ReadString('\n')
+		if err != nil {
+			return
 		}
-		choice := strings.TrimSpace(scanner.Text())
+		choice = strings.TrimSpace(choice)
 
 		switch choice {
 		case "1":
-			fmt.Print("Enter ID: ")
-			scanner.Scan()
-			id := strings.TrimSpace(scanner.Text())
+			id := readLine(reader, "Enter ID: ")
 
-			fmt.Print("Enter Title: ")
-			scanner.Scan()
-			title := strings.TrimSpace(scanner.Text())
+			title := readLine(reader, "Enter Title: ")
 
-			fmt.Print("Enter Author: ")
-			scanner.Scan()
-			author := strings.TrimSpace(scanner.Text())
+			author := readLine(reader, "Enter Author: ")
 
 			err := l.AddBook(Book{
 				ID:     id,
@@ -112,9 +113,7 @@ func (l *Library) RunConsoleMenu() {
 			}
 
 		case "2":
-			fmt.Print("Enter Book ID to borrow: ")
-			scanner.Scan()
-			id := strings.TrimSpace(scanner.Text())
+			id := readLine(reader, "Enter Book ID to borrow: ")
 
 			if err := l.BorrowBook(id); err != nil {
 				fmt.Println("Error:", err)
@@ -123,9 +122,7 @@ func (l *Library) RunConsoleMenu() {
 			}
 
 		case "3":
-			fmt.Print("Enter Book ID to return: ")
-			scanner.Scan()
-			id := strings.TrimSpace(scanner.Text())
+			id := readLine(reader, "Enter Book ID to return: ")
 
 			if err := l.ReturnBook(id); err != nil {
 				fmt.Println("Error:", err)
@@ -144,7 +141,7 @@ func (l *Library) RunConsoleMenu() {
 				}
 			}
 
-		case "5":
+		case "0":
 			return
 
 		default:

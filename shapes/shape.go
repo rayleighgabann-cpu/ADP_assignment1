@@ -27,10 +27,10 @@ type Circle struct {
 }
 
 func (c Circle) Area() float64 {
-	return 3.14 * c.Radius * c.Radius
+	return math.Pi * c.Radius * c.Radius
 }
 func (c Circle) Perimeter() float64 {
-	return 2 * 3.14 * c.Radius
+	return 2 * math.Pi * c.Radius
 }
 
 type Square struct {
@@ -52,7 +52,7 @@ type Triangle struct {
 
 func (t Triangle) Area() float64 {
 	h := t.Perimeter() / 2
-	return h * math.Sqrt(h*(h-t.SideC)*(h-t.SideA)*(h-t.SideB))
+	return math.Sqrt(h * (h - t.SideC) * (h - t.SideA) * (h - t.SideB))
 }
 func (t Triangle) Perimeter() float64 {
 	return t.SideA + t.SideB + t.SideC

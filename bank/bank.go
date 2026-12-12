@@ -3,6 +3,7 @@ package bank
 import (
 	"bufio"
 	"fmt"
+	"math"
 	"strconv"
 	"strings"
 )
@@ -28,9 +29,16 @@ func NewBankAccount(number, name string) *BankAccount {
 	}
 }
 
-func (b *BankAccount) Deposit(amount float64) error {
-	if amount <= 0 {
+func validateAmount(amount float64) error {
+	if math.IsNaN(amount) || math.IsInf(amount, 0) || amount <= 0 {
 		return fmt.Errorf("amount must be greater than 0")
+	}
+	return nil
+}
+
+func (b *BankAccount) Deposit(amount float64) error {
+	if err := validateAmount(amount); err != nil {
+		return err
 	}
 	b.Balance += amount
 	b.Transactions = append(b.Transactions, Transaction{Type: "Deposit", Amount: amount})
@@ -38,8 +46,8 @@ func (b *BankAccount) Deposit(amount float64) error {
 }
 
 func (b *BankAccount) Withdraw(amount float64) error {
-	if amount <= 0 {
-		return fmt.Errorf("amount must be greater than 0")
+	if err := validateAmount(amount); err != nil {
+		return err
 	}
 	if amount > b.Balance {
 		return fmt.Errorf("insufficient funds")
@@ -53,9 +61,7 @@ func (b *BankAccount) GetBalance() float64 {
 	return b.Balance
 }
 
-func RunMenu(reader *bufio.Reader) {
-	account := NewBankAccount("123456", "John Doe")
-
+func RunMenu(reader *bufio.Reader, account *BankAccount) {
 	for {
 		fmt.Println("\n=== Bank Account ===")
 		fmt.Println("1. Deposit")
@@ -65,7 +71,10 @@ func RunMenu(reader *bufio.Reader) {
 		fmt.Println("0. Back")
 		fmt.Print("> ")
 
-		input, _ := reader.ReadString('\n')
+		input, err := reader.ReadString('\n')
+		if err != nil {
+			return
+		}
 		input = strings.TrimSpace(input)
 
 		switch input {

@@ -59,8 +59,12 @@ func (c *Company) ListEmployees() {
 func RunDemo() {
 	comp := NewCompany()
 
-	comp.AddEmployee(1, FullTimeEmployee{ID: 1, Name: "Alice", MonthlySalary: 5000})
-	comp.AddEmployee(2, PartTimeEmployee{ID: 2, Name: "Bob", HourlyRate: 20, HoursWorked: 100})
+	if err := comp.AddEmployee(1, FullTimeEmployee{ID: 1, Name: "Alice", MonthlySalary: 5000}); err != nil {
+		fmt.Println("Error:", err)
+	}
+	if err := comp.AddEmployee(2, PartTimeEmployee{ID: 2, Name: "Bob", HourlyRate: 20, HoursWorked: 100}); err != nil {
+		fmt.Println("Error:", err)
+	}
 
 	fmt.Println("=== Employee List ===")
 	comp.ListEmployees()
