@@ -59,7 +59,6 @@ func (c *Company) ListEmployees() {
 func RunDemo() {
 	comp := NewCompany()
 
-	// Adding sample employees
 	comp.AddEmployee(1, FullTimeEmployee{ID: 1, Name: "Alice", MonthlySalary: 5000})
 	comp.AddEmployee(2, PartTimeEmployee{ID: 2, Name: "Bob", HourlyRate: 20, HoursWorked: 100})
 
